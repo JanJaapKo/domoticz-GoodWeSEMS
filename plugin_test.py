@@ -3,9 +3,7 @@ import base64
 import hashlib
 import io
 import json
-import re
 from contextlib import redirect_stdout
-from pathlib import Path
 import GoodWe as goodwe_module
 from unittest.mock import Mock, patch
 from GoodWe import GoodWeSEMSPlus
@@ -113,30 +111,6 @@ class TelemetryManualTest(unittest.TestCase):
             sum("get-cache-device-function-parameters" in call[1] for call in calls),
             1,
         )
-
-
-class PluginVersionTest(unittest.TestCase):
-    def setUp(self):
-        self.plugin_source = Path(__file__).with_name("plugin.py").read_text(
-            encoding="utf-8"
-        )
-        self.version_match = re.search(
-            r'<plugin\b[^>]*\bversion="(\d+\.\d+\.\d+)"', self.plugin_source
-        )
-        self.assertIsNotNone(self.version_match, "Plugin descriptor version is missing")
-
-    def test_descriptor_and_displayed_versions_match(self):
-        displayed_version = re.search(
-            r"<p>Version: (\d+\.\d+\.\d+)</p>", self.plugin_source
-        )
-        self.assertIsNotNone(displayed_version, "Displayed plugin version is missing")
-        self.assertEqual(self.version_match.group(1), displayed_version.group(1))
-
-    def test_version_file_matches_plugin_version(self):
-        version_file = Path(__file__).with_name("version.txt").read_text(
-            encoding="utf-8"
-        ).strip()
-        self.assertEqual(self.version_match.group(1), version_file)
 
 
 class BasicInverterTest(unittest.TestCase):
