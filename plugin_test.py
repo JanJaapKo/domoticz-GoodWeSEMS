@@ -500,6 +500,8 @@ class PluginBehaviorTest(unittest.TestCase):
                 "status": 0,
                 "battery_charge_today": 0.4,
                 "battery_discharge_today": 1.7,
+                "battery_charge_total": 120.4,
+                "battery_discharge_total": 80.7,
                 "batteries": [{
                     "sn": "battery-1",
                     "soc": 9,
@@ -532,7 +534,7 @@ class PluginBehaviorTest(unittest.TestCase):
         self.assertEqual(hybrid_units[plugin.batteryDischargeTodayUnit].sValue, "1.7")
         self.assertEqual(hybrid_units[plugin.batteryUnitStart].sValue, "9")
         power_unit = hybrid_units[plugin.batteryUnitStart + 1]
-        self.assertEqual(power_unit.sValue, "0;0;0;0;33.5;0")
+        self.assertEqual(power_unit.sValue, "120.4;0;80.7;0;0;33.5")
         self.assertEqual(hybrid_units[plugin.batteryUnitStart + 2].sValue, "47.9")
         self.assertEqual(hybrid_units[plugin.batteryUnitStart + 3].sValue, "0.7")
         self.assertEqual(hybrid_units[plugin.batteryUnitStart + 4].sValue, "100")
@@ -553,7 +555,7 @@ class PluginBehaviorTest(unittest.TestCase):
         power_unit.sValue = "10;2;3;4;33.5;0"
         data["inverter"][0]["batteries"][0]["power"] = -12.34
         plugin.updateDevices(data, "station-uuid")
-        self.assertEqual(power_unit.sValue, "10;2;3;4;0;12.3")
+        self.assertEqual(power_unit.sValue, "120.4;0;80.7;0;12.3;0")
         self.assertEqual(
             hybrid_units[plugin.batteryChargeTodayUnit].Options,
             {"Custom": "kWh"},
@@ -1221,6 +1223,8 @@ class GoodWeSemsWebApiTest(unittest.TestCase):
             ]}]}),
             make_response({"data": [{"factors": [
                 {"code": "proPvStatsTotal", "data": "1200.5"},
+                {"code": "proCharStatsTotal", "data": "120.4"},
+                {"code": "proDischarStatsTotal", "data": "80.7"},
                 {"code": "ignored", "data": None},
             ]}]}),
         ]
@@ -1235,6 +1239,8 @@ class GoodWeSemsWebApiTest(unittest.TestCase):
             "eyear": 400.0,
             "battery_charge_today": 0.4,
             "battery_discharge_today": 1.7,
+            "battery_charge_total": 120.4,
+            "battery_discharge_total": 80.7,
         })
         self.assertEqual(
             [call.args[0] for call in get.call_args_list],

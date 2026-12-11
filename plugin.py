@@ -339,25 +339,34 @@ class GoodWeSEMSPlugin:
                             value = battery.get(field)
                             if value is not None:
                                 if field == "power":
-                                    power = round(float(value), 1) * -1
+                                    power = round(float(value), 1)
                                     consumption = abs(power) if power < 0 else 0
                                     production = abs(power) if power > 0 else 0
                                     power_unit = unit_start + offset
-                                    device = Devices.get(inverter["sn"])
-                                    unit_device = (
-                                        device.Units.get(power_unit) if device else None
+                                    charge_total = inverter.get(
+                                        "battery_charge_total",
+                                        inverter.get("battery_charge_today", 0),
                                     )
-                                    power_values = (
-                                        unit_device.sValue.split(";")
-                                        if unit_device
-                                        and isinstance(unit_device.sValue, str)
-                                        else []
+                                    discharge_total = inverter.get(
+                                        "battery_discharge_total",
+                                        inverter.get("battery_discharge_today", 0),
                                     )
-                                    energy_counters = (
-                                        power_values[:4]
-                                        if len(power_values) == 6
-                                        else ["0"] * 4
+                                    charge_total = (
+                                        charge_total
+                                        if charge_total is not None
+                                        else 0
                                     )
+                                    discharge_total = (
+                                        discharge_total
+                                        if discharge_total is not None
+                                        else 0
+                                    )
+                                    energy_counters = [
+                                        str(charge_total),
+                                        "0",
+                                        str(discharge_total),
+                                        "0",
+                                    ]
                                     value = ";".join(
                                         energy_counters
                                         + [str(consumption), str(production)]

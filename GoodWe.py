@@ -769,6 +769,8 @@ class GoodWeSEMSPlus(_GoodWeAccountBase):
             ("proPvStatsYear", "eyear"),
             ("proCharStatsToday", "battery_charge_today"),
             ("proDischarStatsToday", "battery_discharge_today"),
+            ("proCharStatsTotal", "battery_charge_total"),
+            ("proDischarStatsTotal", "battery_discharge_total"),
         )
         for src, tgt in mapping:
             if (v := self._webNumber(factors.get(src), src)) is not None:
