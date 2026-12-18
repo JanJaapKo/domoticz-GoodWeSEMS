@@ -534,7 +534,7 @@ class PluginBehaviorTest(unittest.TestCase):
         self.assertEqual(hybrid_units[plugin.batteryDischargeTodayUnit].sValue, "1.7")
         self.assertEqual(hybrid_units[plugin.batteryUnitStart].sValue, "9")
         power_unit = hybrid_units[plugin.batteryUnitStart + 1]
-        self.assertEqual(power_unit.sValue, "120.4;0;80.7;0;0;33.5")
+        self.assertEqual(power_unit.sValue, "120400.0;0;80700.0;0;0;33.5")
         self.assertEqual(hybrid_units[plugin.batteryUnitStart + 2].sValue, "47.9")
         self.assertEqual(hybrid_units[plugin.batteryUnitStart + 3].sValue, "0.7")
         self.assertEqual(hybrid_units[plugin.batteryUnitStart + 4].sValue, "100")
@@ -555,7 +555,11 @@ class PluginBehaviorTest(unittest.TestCase):
         power_unit.sValue = "10;2;3;4;33.5;0"
         data["inverter"][0]["batteries"][0]["power"] = -12.34
         plugin.updateDevices(data, "station-uuid")
-        self.assertEqual(power_unit.sValue, "120.4;0;80.7;0;12.3;0")
+        self.assertEqual(power_unit.sValue, "120400.0;0;80700.0;0;12.3;0")
+        data["inverter"][0].pop("battery_charge_total")
+        data["inverter"][0].pop("battery_discharge_total")
+        plugin.updateDevices(data, "station-uuid")
+        self.assertEqual(power_unit.sValue, "400.0;0;1700.0;0;12.3;0")
         self.assertEqual(
             hybrid_units[plugin.batteryChargeTodayUnit].Options,
             {"Custom": "kWh"},
@@ -573,7 +577,7 @@ class PluginBehaviorTest(unittest.TestCase):
         data["inverter"][0]["batteries"] = []
         plugin.updateDevices(data, "station-uuid")
         self.assertEqual(soc_unit.sValue, "7")
-        self.assertEqual(soc_unit.update_called, 2)
+        self.assertEqual(soc_unit.update_called, 3)
 
     def test_update_devices_updates_offline_state_without_measurements(self):
         plugin = self.plugin_module.GoodWeSEMSPlugin()

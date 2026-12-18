@@ -362,9 +362,9 @@ class GoodWeSEMSPlugin:
                                         else 0
                                     )
                                     energy_counters = [
-                                        str(charge_total),
+                                        str(charge_total * 1000),
                                         "0",
-                                        str(discharge_total),
+                                        str(discharge_total * 1000),
                                         "0",
                                     ]
                                     value = ";".join(
